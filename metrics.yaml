@@ -1,0 +1,536 @@
+# contracts/metrics.yaml
+schema_version: 0
+defaults:
+  mqtt:
+    topic_template: "corvasync/{user_id}/{metric}"
+    qos: 1
+    retain: true
+  overlap_policy: "highest_priority_source" # fallback until per-metric rules are tuned
+
+tiers:
+  free:
+    rank: 1
+    retention_days: 7
+  standard:
+    rank: 2
+    retention_days: 90
+  pro:
+    rank: 3
+    retention_days: null # unlimited
+  dev:
+    rank: 4
+    retention_days: null # unlimited
+
+metrics:
+  # --- Free Tier (7-day rolling window; keep_latest metrics retain newest value indefinitely) ---
+  steps:
+    kind: cumulative_interval
+    canonical_unit: "count" # UCUM: {step} / 1
+    tier: free
+    enabled: true
+    description: "Step count over time intervals."
+    keep_latest: false
+    access_modes: [series]
+    aggregation: sum
+    platforms:
+      health_connect:
+        record_type: "StepsRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierStepCount"
+    mqtt:
+      topic_template: "corvasync/{user_id}/steps/daily"
+      publish_on: "aggregate_change"
+
+  weight:
+    kind: scalar_gauge
+    canonical_unit: "kg"
+    tier: free
+    enabled: true
+    description: "Body weight measurements."
+    keep_latest: true
+    access_modes: [series, latest]
+    aggregation: avg
+    platforms:
+      health_connect:
+        record_type: "WeightRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierBodyMass"
+    mqtt:
+      publish_on: "every_write"
+
+  height:
+    kind: scalar_gauge
+    canonical_unit: "m"
+    tier: free
+    enabled: true
+    description: "Body height measurement."
+    keep_latest: true
+    access_modes: [latest]
+    aggregation: latest
+    platforms:
+      health_connect:
+        record_type: "HeightRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierHeight"
+    mqtt:
+      publish_on: "every_write"
+
+  # Nutrition (fanned out into individual metrics; optionally linked via nutrition metric_groups)
+  dietary_calories:
+    kind: cumulative_interval
+    canonical_unit: "kcal"
+    tier: free
+    enabled: true
+    description: "Dietary energy consumed."
+    keep_latest: false
+    access_modes: [series, group]
+    aggregation: sum
+    group_type: nutrition
+    platforms:
+      health_connect:
+        record_type: "NutritionRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierDietaryEnergyConsumed"
+    mqtt:
+      publish_on: "aggregate_change"
+
+  dietary_protein:
+    kind: cumulative_interval
+    canonical_unit: "g"
+    tier: free
+    enabled: true
+    description: "Dietary protein consumed."
+    keep_latest: false
+    access_modes: [series, group]
+    aggregation: sum
+    group_type: nutrition
+    platforms:
+      health_connect:
+        record_type: "NutritionRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierDietaryProtein"
+    mqtt:
+      publish_on: "aggregate_change"
+
+  dietary_carbs:
+    kind: cumulative_interval
+    canonical_unit: "g"
+    tier: free
+    enabled: true
+    description: "Dietary carbohydrates consumed."
+    keep_latest: false
+    access_modes: [series, group]
+    aggregation: sum
+    group_type: nutrition
+    platforms:
+      health_connect:
+        record_type: "NutritionRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierDietaryCarbohydrates"
+    mqtt:
+      publish_on: "aggregate_change"
+
+  dietary_fat:
+    kind: cumulative_interval
+    canonical_unit: "g"
+    tier: free
+    enabled: true
+    description: "Total dietary fat consumed."
+    keep_latest: false
+    access_modes: [series, group]
+    aggregation: sum
+    group_type: nutrition
+    platforms:
+      health_connect:
+        record_type: "NutritionRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierDietaryFatTotal"
+    mqtt:
+      publish_on: "aggregate_change"
+
+  dietary_fiber:
+    kind: cumulative_interval
+    canonical_unit: "g"
+    tier: free
+    enabled: true
+    description: "Dietary fiber consumed."
+    keep_latest: false
+    access_modes: [series, group]
+    aggregation: sum
+    group_type: nutrition
+    platforms:
+      health_connect:
+        record_type: "NutritionRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierDietaryFiber"
+    mqtt:
+      publish_on: "aggregate_change"
+
+  dietary_sugar:
+    kind: cumulative_interval
+    canonical_unit: "g"
+    tier: free
+    enabled: true
+    description: "Dietary sugar consumed."
+    keep_latest: false
+    access_modes: [series, group]
+    aggregation: sum
+    group_type: nutrition
+    platforms:
+      health_connect:
+        record_type: "NutritionRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierDietarySugar"
+    mqtt:
+      publish_on: "aggregate_change"
+
+  dietary_sodium:
+    kind: cumulative_interval
+    canonical_unit: "mg"
+    tier: free
+    enabled: true
+    description: "Dietary sodium consumed."
+    keep_latest: false
+    access_modes: [series, group]
+    aggregation: sum
+    group_type: nutrition
+    platforms:
+      health_connect:
+        record_type: "NutritionRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierDietarySodium"
+    mqtt:
+      publish_on: "aggregate_change"
+
+  caffeine:
+    kind: cumulative_interval
+    canonical_unit: "mg"
+    tier: free
+    enabled: true
+    description: "Dietary caffeine consumed."
+    keep_latest: false
+    access_modes: [series, group]
+    aggregation: sum
+    group_type: nutrition
+    platforms:
+      health_connect:
+        record_type: "NutritionRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierDietaryCaffeine"
+    mqtt:
+      publish_on: "aggregate_change"
+
+  hydration:
+    kind: cumulative_interval
+    canonical_unit: "mL"
+    tier: free
+    enabled: true
+    description: "Water and fluid intake."
+    keep_latest: false
+    access_modes: [series]
+    aggregation: sum
+    platforms:
+      health_connect:
+        record_type: "HydrationRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierDietaryWater"
+    mqtt:
+      publish_on: "aggregate_change"
+
+  # Provisional session stubs — raw capture only until dedicated sleep/workout tables are built
+  sleep_session:
+    kind: session_staged
+    canonical_unit: "s"
+    tier: free
+    enabled: true
+    capture_mode: "raw_only"
+    description: "Sleep sessions with stage intervals (provisional)."
+    keep_latest: false
+    access_modes: []
+    aggregation: sum
+    platforms:
+      health_connect:
+        record_type: "SleepSessionRecord"
+      healthkit:
+        identifier: "HKCategoryTypeIdentifierSleepAnalysis"
+    mqtt:
+      enabled: false # enable after canonical sleep contract is locked
+
+  workout_session:
+    kind: session_composite
+    canonical_unit: "s"
+    tier: free
+    enabled: true
+    capture_mode: "raw_only"
+    description: "Exercise and workout sessions (provisional)."
+    keep_latest: false
+    access_modes: []
+    aggregation: sum
+    platforms:
+      health_connect:
+        record_type: "ExerciseSessionRecord"
+      healthkit:
+        identifier: "HKWorkout"
+    mqtt:
+      enabled: false
+
+  # --- Standard Tier (90-day rolling window) ---
+  bp_systolic:
+    kind: scalar_gauge
+    canonical_unit: "mmHg"
+    tier: standard
+    enabled: true
+    description: "Systolic blood pressure."
+    keep_latest: true
+    access_modes: [series, latest, group]
+    aggregation: avg
+    group_type: blood_pressure
+    platforms:
+      health_connect:
+        record_type: "BloodPressureRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierBloodPressureSystolic"
+    mqtt:
+      publish_on: "every_write"
+
+  bp_diastolic:
+    kind: scalar_gauge
+    canonical_unit: "mmHg"
+    tier: standard
+    enabled: true
+    description: "Diastolic blood pressure."
+    keep_latest: true
+    access_modes: [series, latest, group]
+    aggregation: avg
+    group_type: blood_pressure
+    platforms:
+      health_connect:
+        record_type: "BloodPressureRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierBloodPressureDiastolic"
+    mqtt:
+      publish_on: "every_write"
+
+  resting_heart_rate:
+    kind: scalar_gauge
+    canonical_unit: "bpm"
+    tier: standard
+    enabled: true
+    description: "Resting heart rate."
+    keep_latest: true
+    access_modes: [series, latest]
+    aggregation: avg
+    platforms:
+      health_connect:
+        record_type: "RestingHeartRateRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierRestingHeartRate"
+    mqtt:
+      publish_on: "every_write"
+
+  hrv_rmssd:
+    kind: scalar_gauge
+    canonical_unit: "ms"
+    tier: standard
+    enabled: true
+    description: "Heart rate variability (RMSSD on Health Connect / SDNN on HealthKit)."
+    keep_latest: false
+    access_modes: [series, latest]
+    aggregation: avg
+    platforms:
+      health_connect:
+        record_type: "HeartRateVariabilityRmssdRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierHeartRateVariabilitySDNN"
+    mqtt:
+      publish_on: "every_write"
+
+  spo2:
+    kind: scalar_gauge
+    canonical_unit: "%"
+    tier: standard
+    enabled: true
+    description: "Blood oxygen saturation (SpO2)."
+    keep_latest: false
+    access_modes: [series, latest]
+    aggregation: avg
+    platforms:
+      health_connect:
+        record_type: "OxygenSaturationRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierOxygenSaturation"
+    mqtt:
+      publish_on: "every_write"
+
+  respiratory_rate:
+    kind: scalar_gauge
+    canonical_unit: "breaths/min"
+    tier: standard
+    enabled: true
+    description: "Breathing rate in breaths per minute."
+    keep_latest: false
+    access_modes: [series, latest]
+    aggregation: avg
+    platforms:
+      health_connect:
+        record_type: "RespiratoryRateRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierRespiratoryRate"
+    mqtt:
+      publish_on: "every_write"
+
+  distance:
+    kind: cumulative_interval
+    canonical_unit: "m"
+    tier: standard
+    enabled: true
+    description: "Walking and running distance."
+    keep_latest: false
+    access_modes: [series]
+    aggregation: sum
+    platforms:
+      health_connect:
+        record_type: "DistanceRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierDistanceWalkingRunning"
+    mqtt:
+      publish_on: "aggregate_change"
+
+  floors_climbed:
+    kind: cumulative_interval
+    canonical_unit: "count"
+    tier: standard
+    enabled: true
+    description: "Flights/floors climbed."
+    keep_latest: false
+    access_modes: [series]
+    aggregation: sum
+    platforms:
+      health_connect:
+        record_type: "FloorsClimbedRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierFlightsClimbed"
+    mqtt:
+      publish_on: "aggregate_change"
+
+  active_calories:
+    kind: cumulative_interval
+    canonical_unit: "kcal"
+    tier: standard
+    enabled: true
+    description: "Active energy burned."
+    keep_latest: false
+    access_modes: [series]
+    aggregation: sum
+    platforms:
+      health_connect:
+        record_type: "ActiveCaloriesBurnedRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierActiveEnergyBurned"
+    mqtt:
+      publish_on: "aggregate_change"
+
+  total_calories:
+    kind: cumulative_interval
+    canonical_unit: "kcal"
+    tier: standard
+    enabled: true
+    description: "Total energy burned."
+    keep_latest: false
+    access_modes: [series]
+    aggregation: sum
+    platforms:
+      health_connect:
+        record_type: "TotalCaloriesBurnedRecord"
+      healthkit:
+        identifier: null # HealthKit splits active + basal rather than exposing a single total record
+    mqtt:
+      publish_on: "aggregate_change"
+
+  body_fat:
+    kind: scalar_gauge
+    canonical_unit: "%"
+    tier: standard
+    enabled: true
+    description: "Body fat percentage."
+    keep_latest: true
+    access_modes: [series, latest]
+    aggregation: avg
+    platforms:
+      health_connect:
+        record_type: "BodyFatRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierBodyFatPercentage"
+    mqtt:
+      publish_on: "every_write"
+
+  lean_body_mass:
+    kind: scalar_gauge
+    canonical_unit: "kg"
+    tier: standard
+    enabled: true
+    description: "Lean body mass."
+    keep_latest: true
+    access_modes: [series, latest]
+    aggregation: avg
+    platforms:
+      health_connect:
+        record_type: "LeanBodyMassRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierLeanBodyMass"
+    mqtt:
+      publish_on: "every_write"
+
+  bone_mass:
+    kind: scalar_gauge
+    canonical_unit: "kg"
+    tier: standard
+    enabled: true
+    description: "Bone mass."
+    keep_latest: true
+    access_modes: [series, latest]
+    aggregation: avg
+    platforms:
+      health_connect:
+        record_type: "BoneMassRecord"
+      healthkit:
+        identifier: null
+    mqtt:
+      publish_on: "every_write"
+
+  body_water_mass:
+    kind: scalar_gauge
+    canonical_unit: "kg"
+    tier: standard
+    enabled: true
+    description: "Body water mass."
+    keep_latest: true
+    access_modes: [series, latest]
+    aggregation: avg
+    platforms:
+      health_connect:
+        record_type: "BodyWaterMassRecord"
+      healthkit:
+        identifier: null
+    mqtt:
+      publish_on: "every_write"
+
+  # --- Dev Canary ---
+  bananas_per_wugmump:
+    kind: scalar_gauge
+    canonical_unit: "1" # synthetic canary
+    tier: dev
+    enabled: true
+    description: "Synthetic canary metric restricted to dev tier."
+    keep_latest: false
+    access_modes: [series, latest]
+    aggregation: avg
+    platforms:
+      health_connect:
+        record_type: null # synthetic only
+      healthkit:
+        identifier: null
+    mqtt:
+      topic_template: "corvasync/{user_id}/canary/bananas_per_wugmump"
+      publish_on: "every_write"
+
