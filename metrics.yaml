@@ -237,25 +237,26 @@ metrics:
     mqtt:
       publish_on: "aggregate_change"
 
-  # Provisional session stubs — raw capture only until dedicated sleep/workout tables are built
+  # Sleep is stored in sleep_sessions / sleep_stages, not metric_samples
   sleep_session:
     kind: session_staged
     canonical_unit: "s"
     tier: free
     enabled: true
-    capture_mode: "raw_only"
-    description: "Sleep sessions with stage intervals (provisional)."
+    description: "Sleep sessions with stage intervals."
     keep_latest: false
-    access_modes: []
+    access_modes: [session]
     aggregation: sum
+    stage_breakdown_tier: standard # lower tiers get duration totals only
     platforms:
       health_connect:
         record_type: "SleepSessionRecord"
       healthkit:
         identifier: "HKCategoryTypeIdentifierSleepAnalysis"
     mqtt:
-      enabled: false # enable after canonical sleep contract is locked
+      enabled: false # MQTT publishing for sleep is not implemented
 
+  # Provisional session stub — raw capture only until dedicated workout tables are built
   workout_session:
     kind: session_composite
     canonical_unit: "s"
