@@ -557,7 +557,7 @@ metrics:
     tier: standard
     enabled: false
     description: "Wrist skin temperature baseline/reference (verify source calibration)."
-    keep_latest: true
+    keep_latest: false
     access_modes: [latest, group]
     aggregation: latest
     group_type: skin_temperature_wrist
@@ -593,7 +593,7 @@ metrics:
     tier: standard
     enabled: false
     description: "Finger/ring skin temperature baseline/reference (verify source calibration)."
-    keep_latest: true
+    keep_latest: false
     access_modes: [latest, group]
     aggregation: latest
     group_type: skin_temperature_finger
@@ -629,7 +629,7 @@ metrics:
     tier: standard
     enabled: false
     description: "Toe skin temperature baseline/reference (verify source calibration)."
-    keep_latest: true
+    keep_latest: false
     access_modes: [latest, group]
     aggregation: latest
     group_type: skin_temperature_toe
@@ -665,7 +665,7 @@ metrics:
     tier: standard
     enabled: false
     description: "Skin temperature baseline/reference when location is unspecified/unknown."
-    keep_latest: true
+    keep_latest: false
     access_modes: [latest, group]
     aggregation: latest
     group_type: skin_temperature_unknown
