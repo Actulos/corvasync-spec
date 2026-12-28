@@ -516,6 +516,167 @@ metrics:
     mqtt:
       publish_on: "every_write"
 
+  basal_metabolic_rate:
+    kind: scalar_gauge
+    canonical_unit: "kcal/d"
+    tier: standard
+    enabled: true
+    description: "Basal metabolic rate (BMR)."
+    keep_latest: true
+    access_modes: [series, latest]
+    aggregation: avg
+    platforms:
+      health_connect:
+        record_type: "BasalMetabolicRateRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierBasalEnergyBurned"
+    mqtt:
+      enabled: false
+
+  skin_temperature_wrist_delta:
+    kind: scalar_gauge
+    canonical_unit: "degC"
+    tier: standard
+    enabled: true
+    description: "Wrist skin temperature delta relative to baseline."
+    keep_latest: false
+    access_modes: [series, latest, group]
+    aggregation: avg
+    group_type: skin_temperature_wrist
+    platforms:
+      health_connect:
+        record_type: "SkinTemperatureRecord"
+      healthkit:
+        identifier: "HKQuantityTypeIdentifierAppleSleepingWristTemperature"
+    mqtt:
+      enabled: false
+
+  skin_temperature_wrist_baseline:
+    kind: scalar_gauge
+    canonical_unit: "degC"
+    tier: standard
+    enabled: false
+    description: "Wrist skin temperature baseline/reference (verify source calibration)."
+    keep_latest: true
+    access_modes: [latest, group]
+    aggregation: latest
+    group_type: skin_temperature_wrist
+    platforms:
+      health_connect:
+        record_type: "SkinTemperatureRecord"
+      healthkit:
+        identifier: null
+    mqtt:
+      enabled: false
+
+  skin_temperature_finger_delta:
+    kind: scalar_gauge
+    canonical_unit: "degC"
+    tier: standard
+    enabled: false
+    description: "Finger/ring skin temperature delta relative to baseline."
+    keep_latest: false
+    access_modes: [series, latest, group]
+    aggregation: avg
+    group_type: skin_temperature_finger
+    platforms:
+      health_connect:
+        record_type: "SkinTemperatureRecord"
+      healthkit:
+        identifier: null
+    mqtt:
+      enabled: false
+
+  skin_temperature_finger_baseline:
+    kind: scalar_gauge
+    canonical_unit: "degC"
+    tier: standard
+    enabled: false
+    description: "Finger/ring skin temperature baseline/reference (verify source calibration)."
+    keep_latest: true
+    access_modes: [latest, group]
+    aggregation: latest
+    group_type: skin_temperature_finger
+    platforms:
+      health_connect:
+        record_type: "SkinTemperatureRecord"
+      healthkit:
+        identifier: null
+    mqtt:
+      enabled: false
+
+  skin_temperature_toe_delta:
+    kind: scalar_gauge
+    canonical_unit: "degC"
+    tier: standard
+    enabled: false
+    description: "Toe skin temperature delta relative to baseline."
+    keep_latest: false
+    access_modes: [series, latest, group]
+    aggregation: avg
+    group_type: skin_temperature_toe
+    platforms:
+      health_connect:
+        record_type: "SkinTemperatureRecord"
+      healthkit:
+        identifier: null
+    mqtt:
+      enabled: false
+
+  skin_temperature_toe_baseline:
+    kind: scalar_gauge
+    canonical_unit: "degC"
+    tier: standard
+    enabled: false
+    description: "Toe skin temperature baseline/reference (verify source calibration)."
+    keep_latest: true
+    access_modes: [latest, group]
+    aggregation: latest
+    group_type: skin_temperature_toe
+    platforms:
+      health_connect:
+        record_type: "SkinTemperatureRecord"
+      healthkit:
+        identifier: null
+    mqtt:
+      enabled: false
+
+  skin_temperature_unknown_delta:
+    kind: scalar_gauge
+    canonical_unit: "degC"
+    tier: standard
+    enabled: false
+    description: "Skin temperature delta when measurement location is unspecified/unknown."
+    keep_latest: false
+    access_modes: [series, latest, group]
+    aggregation: avg
+    group_type: skin_temperature_unknown
+    platforms:
+      health_connect:
+        record_type: "SkinTemperatureRecord"
+      healthkit:
+        identifier: null
+    mqtt:
+      enabled: false
+
+  skin_temperature_unknown_baseline:
+    kind: scalar_gauge
+    canonical_unit: "degC"
+    tier: standard
+    enabled: false
+    description: "Skin temperature baseline/reference when location is unspecified/unknown."
+    keep_latest: true
+    access_modes: [latest, group]
+    aggregation: latest
+    group_type: skin_temperature_unknown
+    platforms:
+      health_connect:
+        record_type: "SkinTemperatureRecord"
+      healthkit:
+        identifier: null
+    mqtt:
+      enabled: false      
+
   # --- Dev Canary ---
   bananas_per_wugmump:
     kind: scalar_gauge
